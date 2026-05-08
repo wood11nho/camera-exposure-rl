@@ -47,3 +47,4 @@ train:
   eval_every: 300
   eval_episodes: 3
   output_dir: runs
+  early_stopping_patience: 0

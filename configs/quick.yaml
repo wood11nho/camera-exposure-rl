@@ -49,3 +49,4 @@ train:
   eval_every: 2000
   eval_episodes: 5
   output_dir: runs
+  early_stopping_patience: 0   # short run, let it finish

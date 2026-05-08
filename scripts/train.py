@@ -135,12 +135,20 @@ def train(config_path: Path) -> Path:
     total_steps = cfg["train"]["total_steps"]
     log_every = cfg["train"]["log_every"]
     eval_every = cfg["train"]["eval_every"]
+    # Best-checkpoint tracking. We rank by `eval/return_mean` (the proper RL
+    # objective). Set `early_stopping_patience` to a positive integer to halt
+    # training after that many eval cycles without improvement; 0 disables it.
+    early_stopping_patience = int(cfg["train"].get("early_stopping_patience", 0))
+    best_metric = float("-inf")
+    best_step: int | None = None
+    no_improve = 0
 
     recent_returns: deque[float] = deque(maxlen=20)
     env = train_envs[int(rng.integers(len(train_envs)))]
     obs, _ = env.reset(seed=int(rng.integers(2**31)))
     ep_return = 0.0
 
+    stop_early = False
     for step in range(1, total_steps + 1):
         action = agent.act(obs)
         next_obs, reward, terminated, truncated, _ = env.step(action)
@@ -178,12 +186,45 @@ def train(config_path: Path) -> Path:
             with torch.no_grad():
                 eval_metrics = evaluate(agent, eval_envs, cfg["train"]["eval_episodes"])
             agent.q_net.train()
+
+            metric = float(eval_metrics["eval/return_mean"])
+            improved = metric > best_metric
+            if improved:
+                best_metric = metric
+                best_step = step
+                no_improve = 0
+                agent.save(paths.checkpoint_best)
+            else:
+                no_improve += 1
+
+            eval_metrics.update({
+                "best/return_mean": best_metric,
+                "best/step": best_step,
+                "best/no_improve_evals": no_improve,
+            })
             logger.log({"step": step, **eval_metrics})
-            print(f"[eval]  step={step:>6d}  {eval_metrics}")
+            tag = " [NEW BEST]" if improved else ""
+            print(f"[eval]  step={step:>6d}  {eval_metrics}{tag}")
+
+            if early_stopping_patience > 0 and no_improve >= early_stopping_patience:
+                print(
+                    f"[train] early stopping at step {step}: no improvement for "
+                    f"{no_improve} evals (best at step {best_step}, "
+                    f"return_mean={best_metric:.4f})"
+                )
+                stop_early = True
+                break
 
     agent.save(paths.checkpoint)
     logger.close()
-    print(f"[train] saved checkpoint -> {paths.checkpoint}")
+    print(f"[train] saved last checkpoint -> {paths.checkpoint}")
+    if best_step is not None:
+        print(
+            f"[train] saved best checkpoint -> {paths.checkpoint_best}  "
+            f"(step {best_step}, return_mean={best_metric:.4f})"
+        )
+    if stop_early:
+        print("[train] training halted by early stopping.")
     return paths.checkpoint
 
 
