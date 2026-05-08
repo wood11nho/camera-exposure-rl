@@ -45,7 +45,13 @@ class RunPaths:
 
     @property
     def checkpoint(self) -> Path:
+        """Most recent checkpoint — overwritten at every save."""
         return self.root / "policy.pt"
+
+    @property
+    def checkpoint_best(self) -> Path:
+        """Best checkpoint by eval metric — only updated when the metric improves."""
+        return self.root / "policy_best.pt"
 
     @property
     def config_dump(self) -> Path:

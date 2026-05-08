@@ -59,3 +59,7 @@ train:
   eval_every: 2500
   eval_episodes: 10
   output_dir: runs
+  # Stop training when `eval/return_mean` hasn't improved for this many eval
+  # cycles. Set to 0 to disable. With eval_every=2500 and patience=8 that's
+  # at most 20 000 wasted steps after the last improvement.
+  early_stopping_patience: 8
