@@ -59,6 +59,10 @@ et al. for their own auto-exposure work. Keep this folder out of Git:
 If you are setting up a fresh clone, download or copy the dataset into
 `Dataset/DataSet_AE/` locally before running the scripts.
 
+Dataset is large and must be downloaded separately. Download the dataset
+from [Google Drive dataset](https://drive.google.com/file/d/1DUeByL_ADzGyRpqc0iXA-DxZwLOd5Q-U/view?usp=sharing)
+and place it into `Dataset/DataSet_AE/`.
+
 This grid is exactly what we need to build an *offline* RL simulator: every
 state in the environment maps to an `(iso_idx, exposure_idx)` cell, and the
 agent moves on the grid by stepping in either dimension.
