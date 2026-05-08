@@ -1,0 +1,51 @@
+# Quick training config — finishes in ~5-10 minutes on CPU and produces a
+# policy good enough to clearly beat the random baseline. Use this for the
+# walkthrough; switch to `default.yaml` for more thorough runs.
+
+seed: 42
+device: cpu
+
+dataset:
+  root: Dataset/DataSet_AE
+  side: left
+  exposure_step_us: 3000
+  eval_scenes:
+    - outdoor_car5_5290Lux
+    - indoor_lounage1_200Lux
+
+state:
+  roi: { height: 600, width: 800 }
+  resize_width: 128
+  history: 3
+
+reward:
+  brightness_target: 0.5
+  brightness_p: 0.5
+  weights: { mean: 1.5, flicker: 1.0, sharpness: 0.1 }
+
+env:
+  max_episode_steps: 20
+  early_termination: true
+  convergence_threshold: 0.04
+  convergence_patience: 3
+
+agent:
+  type: dqn
+  gamma: 0.99
+  lr: 3.0e-4
+  hidden_sizes: [128, 128]
+  batch_size: 64
+  buffer_size: 20000
+  warmup_steps: 500
+  target_update_every: 250
+  epsilon_start: 1.0
+  epsilon_end: 0.05
+  epsilon_decay_steps: 5000
+  grad_clip: 10.0
+
+train:
+  total_steps: 8000
+  log_every: 500
+  eval_every: 2000
+  eval_episodes: 5
+  output_dir: runs

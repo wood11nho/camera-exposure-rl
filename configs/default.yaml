@@ -1,0 +1,61 @@
+# Default configuration for the camera-exposure RL baseline.
+# Every value here is consumed by scripts/train.py — do not put magic numbers in code.
+
+seed: 42
+device: cuda  # falls back to cpu if cuda is unavailable
+
+dataset:
+  root: Dataset/DataSet_AE
+  side: left              # which stereo side to use ("left" or "right")
+  exposure_step_us: 3000  # spacing of the exposure-time grid in microseconds
+  # Optional split — list of scene-name substrings reserved for evaluation.
+  # The remaining scenes are used for training.
+  eval_scenes:
+    - outdoor_car5_5290Lux
+    - outdoor_weed1_3350Lux
+    - indoor_lounage1_200Lux
+    - indoor_meeting_room2_191Lux
+
+state:
+  roi:                    # central crop applied before computing the state vector
+    height: 600
+    width: 800
+  resize_width: 128       # paper uses S = 128
+  history: 3              # paper stacks the last n=3 frames
+
+reward:
+  brightness_target: 0.5  # M, the mid-tone target
+  brightness_p: 0.5       # p_m, the non-linearity exponent
+  weights:                # all positive — total reward = -w_m*R_mean - w_f*R_flk + w_s*R_sharp
+    mean: 1.5
+    flicker: 1.0
+    sharpness: 0.1
+
+env:
+  max_episode_steps: 30
+  # If true, the episode terminates early when the brightness penalty is below
+  # this threshold for `convergence_patience` consecutive steps.
+  early_termination: true
+  convergence_threshold: 0.04
+  convergence_patience: 3
+
+agent:
+  type: dqn
+  gamma: 0.99
+  lr: 3.0e-4
+  hidden_sizes: [256, 256, 256]   # paper's 3x256 MLP
+  batch_size: 64
+  buffer_size: 100000
+  warmup_steps: 1000
+  target_update_every: 500
+  epsilon_start: 1.0
+  epsilon_end: 0.05
+  epsilon_decay_steps: 20000
+  grad_clip: 10.0
+
+train:
+  total_steps: 50000
+  log_every: 200
+  eval_every: 2500
+  eval_episodes: 10
+  output_dir: runs

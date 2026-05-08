@@ -1,0 +1,49 @@
+# Tiny config for sanity-checking the full training loop end-to-end.
+# Use: python scripts/train.py --config configs/smoke.yaml
+
+seed: 0
+device: cpu
+
+dataset:
+  root: Dataset/DataSet_AE
+  side: left
+  exposure_step_us: 3000
+  eval_scenes:
+    - indoor_meeting_room2_191Lux
+
+state:
+  roi: { height: 600, width: 800 }
+  resize_width: 128
+  history: 3
+
+reward:
+  brightness_target: 0.5
+  brightness_p: 0.5
+  weights: { mean: 1.5, flicker: 1.0, sharpness: 0.1 }
+
+env:
+  max_episode_steps: 10
+  early_termination: true
+  convergence_threshold: 0.04
+  convergence_patience: 3
+
+agent:
+  type: dqn
+  gamma: 0.99
+  lr: 3.0e-4
+  hidden_sizes: [64, 64]
+  batch_size: 32
+  buffer_size: 5000
+  warmup_steps: 100
+  target_update_every: 100
+  epsilon_start: 1.0
+  epsilon_end: 0.1
+  epsilon_decay_steps: 400
+  grad_clip: 10.0
+
+train:
+  total_steps: 600
+  log_every: 100
+  eval_every: 300
+  eval_episodes: 3
+  output_dir: runs

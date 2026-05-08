@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+
+# Editors / IDE
+.vscode/
+.idea/
+.claude/
+
+# Run artefacts
+runs/
+viz/
+Dataset/
+*.pt
+*.ckpt
+*.jsonl
+
+# OS noise
+Thumbs.db
+.DS_Store
+
+# Pytest / coverage
+.pytest_cache/
+.coverage
+htmlcov/
