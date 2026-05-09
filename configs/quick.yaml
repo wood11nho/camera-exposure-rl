@@ -21,6 +21,8 @@ state:
 reward:
   brightness_target: 0.5
   brightness_p: 0.5
+  use_detection_eval: true
+  detection_model: yolov8n.pt
   weights: { mean: 1.5, flicker: 1.0, sharpness: 0.1 }
 
 env:

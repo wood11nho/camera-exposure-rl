@@ -56,6 +56,7 @@ class ExposureEnv(gym.Env):
         state_config: StateConfig,
         reward_config: RewardConfig,
         env_config: EnvConfig,
+        detector=None,
     ) -> None:
         super().__init__()
         self.scene = scene
@@ -63,6 +64,7 @@ class ExposureEnv(gym.Env):
         self.reward_config = reward_config
         self.env_config = env_config
         self.encoder = IntensityHistoryEncoder(state_config)
+        self.detector = detector
 
         self.action_space = spaces.Discrete(N_ACTIONS)
         self.observation_space = spaces.Box(
@@ -136,7 +138,13 @@ class ExposureEnv(gym.Env):
         frame = self.scene.load(self._iso_idx, self._exp_idx)
         observation = self.encoder.encode(frame)
         roi = self.encoder.last_roi(frame)
-        reward, components = combined_reward(roi, self._prev_roi, self.reward_config)
+        reward, components = combined_reward(
+                                roi,
+                                self._prev_roi,
+                                self.reward_config,
+                                frame_bgr=frame,
+                                detector=self.detector,
+                            )
         self._prev_roi = roi
         return observation, reward, components
 

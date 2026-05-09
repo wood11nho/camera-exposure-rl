@@ -1,0 +1,10 @@
+Scene,Method,Brightness ↓,YOLO Conf ↑,Objects ↑,ISO idx,Exp idx
+outdoor_car5_5290Lux,Built-in AE,0.6093,0.8784,2,0,10
+outdoor_car5_5290Lux,Random,0.5906,0.7542,1,4,1
+outdoor_car5_5290Lux,RL / DQN,0.6411,0.8594,2,3,6
+indoor_lounage1_200Lux,Built-in AE,0.5799,0.843,1,10,8
+indoor_lounage1_200Lux,Random,0.6692,0.0,0,4,1
+indoor_lounage1_200Lux,RL / DQN,0.6019,0.8363,1,18,2
+indoor_meeting_room2_191Lux,Built-in AE,0.4843,0.5121,7,10,8
+indoor_meeting_room2_191Lux,Random,0.6887,0.0,0,4,1
+indoor_meeting_room2_191Lux,RL / DQN,0.4805,0.599,2,0,19
